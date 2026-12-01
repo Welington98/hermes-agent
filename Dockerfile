@@ -48,6 +48,22 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 update \
 # RUN apt-get update && apt-get install -y --no-install-recommends chromium \
 #  && rm -rf /var/lib/apt/lists/*
 
+# GitHub CLI (gh) — não está nos repositórios padrão do Debian (base trixie),
+# então adiciona o repo oficial do GitHub antes de instalar. git já vem na
+# imagem base; só o gh precisa ser somado aqui.
+RUN DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 update \
+ && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+        curl ca-certificates gnupg \
+ && mkdir -p -m 755 /etc/apt/keyrings \
+ && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+      | gpg --dearmor -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+ && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+ && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+      > /etc/apt/sources.list.d/github-cli.list \
+ && apt-get -o Acquire::Retries=3 update \
+ && apt-get -o Acquire::Retries=3 install -y --no-install-recommends gh \
+ && rm -rf /var/lib/apt/lists/*
+
 # Falha o build — e não a primeira abertura do painel Screen — se algum binário
 # exigido pelo launcher não existir, e confirma o que o runtime reporta.
 RUN set -eu; \
