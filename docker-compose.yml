@@ -8,11 +8,14 @@ services:
     image: hermes-agent-desktop:local
     container_name: hermes
     restart: unless-stopped
-    command: gateway run
+    # The gateway serves the new Webapp separately from the legacy dashboard.
+    # Enable it in the persisted config before starting the gateway.
+    command: ["sh", "-c", "hermes config set webapp.enabled true && hermes config set webapp.host 0.0.0.0 && hermes config set webapp.port 9120 && exec hermes gateway run"]
     shm_size: "1g" # required for Playwright/Chromium browser automation
     ports:
       - "8642:8642" # OpenAI-compatible API server + health endpoint
-      - "9119:9119" # web dashboard (includes the Bot Desktop / Screen pane)
+      - "9119:9119" # legacy web dashboard (includes the Bot Desktop / Screen pane)
+      - "9120:9120" # new Hermes Webapp (Desktop workspace in the browser)
     volumes:
       - ./hermes-data:/opt/data
     environment:
