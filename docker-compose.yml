@@ -3,8 +3,9 @@ services:
     build:
       context: .
       args:
-        # Pin a release tag in production, e.g. nousresearch/hermes-agent:v0.22.5
-        HERMES_BASE: ${HERMES_BASE:-nousresearch/hermes-agent:latest}
+        # Must be a "-desktop" tag: the plain image lacks Xvnc/Xfce and the
+        # build-time check in the Dockerfile fails. Keep in sync with Dockerfile.
+        HERMES_BASE: ${HERMES_BASE:-nousresearch/hermes-agent:v1.0.2-desktop}
     image: hermes-agent-desktop:local
     container_name: hermes
     restart: unless-stopped
