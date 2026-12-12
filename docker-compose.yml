@@ -9,22 +9,19 @@ services:
     image: hermes-agent-desktop:local
     container_name: hermes
     restart: unless-stopped
-    # The gateway serves the new Webapp separately from the legacy dashboard.
-    # Enable it in the persisted config before starting the gateway.
+    # The gateway serves the Webapp, which replaces the deprecated legacy
+    # dashboard (no longer started). Enable it in the persisted config first.
     command: ["sh", "-c", "hermes config set webapp.enabled true && hermes config set webapp.host 0.0.0.0 && hermes config set webapp.port 9120 && exec hermes gateway run"]
     shm_size: "1g" # required for Playwright/Chromium browser automation
     ports:
       - "8642:8642" # OpenAI-compatible API server + health endpoint
-      - "9119:9119" # legacy web dashboard (includes the Bot Desktop / Screen pane)
-      - "9120:9120" # new Hermes Webapp (Desktop workspace in the browser)
+      - "9120:9120" # Hermes Webapp (Desktop workspace + Bot Desktop / Screen pane)
     volumes:
       - ./hermes-data:/opt/data
     environment:
-      HERMES_DASHBOARD: "1"
-      HERMES_DASHBOARD_HOST: "0.0.0.0"
-      HERMES_DASHBOARD_PORT: "9119"
-      # Required because the dashboard binds to 0.0.0.0: it refuses to start
-      # on a non-loopback bind without an auth provider configured.
+      # Sign-in for the Webapp: it binds to 0.0.0.0 and refuses a non-loopback
+      # bind without an auth provider. Despite the DASHBOARD_ prefix, these are
+      # the gateway Webapp's basic-auth settings (env wins over config.yaml).
       HERMES_DASHBOARD_BASIC_AUTH_USERNAME: "${HERMES_DASHBOARD_BASIC_AUTH_USERNAME}"
       HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: "${HERMES_DASHBOARD_BASIC_AUTH_PASSWORD}"
       HERMES_DASHBOARD_BASIC_AUTH_SECRET: "${HERMES_DASHBOARD_BASIC_AUTH_SECRET}"

@@ -1,6 +1,6 @@
 # hermes-agent
 
-Docker Compose setup for running [Hermes Agent](https://hermes-agent.nousresearch.com/) (`nousresearch/hermes-agent`) in gateway mode with the web dashboard and API server enabled.
+Docker Compose setup for running [Hermes Agent](https://hermes-agent.nousresearch.com/) (`nousresearch/hermes-agent`) in gateway mode with the Hermes Webapp and API server enabled.
 
 ## First-time setup
 
@@ -22,7 +22,7 @@ cp .env.example .env
 Edit `.env` and set:
 - `API_SERVER_KEY` — generate with `openssl rand -hex 32` (minimum 8 characters)
 - `PUID` / `PGID` — match your host user (`id -u` / `id -g`) to avoid permission errors on the mounted volume
-- `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` / `PASSWORD` / `SECRET` — required because the dashboard is bound to `0.0.0.0`; Hermes refuses to start on a non-loopback bind without an auth provider. Generate the secret with `openssl rand -hex 32`.
+- `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` / `PASSWORD` / `SECRET` — Webapp sign-in (the variable names keep the old `DASHBOARD` prefix), required because the Webapp is bound to `0.0.0.0`; Hermes refuses to start on a non-loopback bind without an auth provider. Generate the secret with `openssl rand -hex 32`.
 
 > For OAuth (Nous Portal) or self-hosted OIDC instead of basic auth, see the [Docker guide](https://hermes-agent.nousresearch.com/docs/user-guide/docker) and set `HERMES_DASHBOARD_OAUTH_CLIENT_ID` or `HERMES_DASHBOARD_OIDC_ISSUER` + `HERMES_DASHBOARD_OIDC_CLIENT_ID` instead.
 
@@ -36,13 +36,12 @@ docker compose logs -f
 ```
 
 - API server + health endpoint: http://localhost:8642
-- Legacy web dashboard and Bot Desktop / Screen pane: http://localhost:9119
-- New Hermes Webapp (Desktop workspace in the browser): http://localhost:9120
+- Hermes Webapp (Desktop workspace and Bot Desktop / Screen pane): http://localhost:9120
 
 The Compose startup command enables `webapp.enabled`, binds `webapp.host` to
 `0.0.0.0` inside the container and sets `webapp.port` to `9120` in the mounted
-`hermes-data/config.yaml`. The existing dashboard remains on `9119`. Both use
-the configured sign-in provider. On a remote host, use HTTPS or an SSH tunnel:
+`hermes-data/config.yaml`. The legacy web dashboard (`9119`) is deprecated
+upstream and is not started. On a remote host, use HTTPS or an SSH tunnel:
 browser features such as the Screen viewer and clipboard require a secure
 origin (plain HTTP works on localhost, but not on a LAN IP).
 
@@ -60,7 +59,7 @@ imagem-base.
 
 ### Using it
 
-Open the dashboard and use the **Screen** pane (Bot Desktop) → **Start**. The desktop
+Open the Webapp and use the **Screen** pane (Bot Desktop) → **Start**. The desktop
 also starts on demand when the agent uses `computer_use` or opens a headed browser.
 To start it with the gateway instead of waiting for the pane:
 
@@ -74,13 +73,13 @@ bot_desktop:
 ### How you connect (there is no port 5900)
 
 Xvnc listens on a **private Unix socket** (`<HERMES_HOME>/bot-desktop/rfb.sock`, mode
-0600) and the dashboard relays it over WebSocket on port 9119, where keyboard, pointer
+0600) and the Webapp relays it over WebSocket on port 9120, where keyboard, pointer
 and clipboard go through `tools/bot_desktop/rfb_filter.py`. This is deliberate
 upstream design — a TCP VNC port reachable from outside the container would expose the
 desktop with no auth. So:
 
 - Do **not** add `5900:5900` to the compose file; nothing listens there.
-- View the desktop at `http://localhost:9119`, not with a VNC client.
+- View the desktop at `http://localhost:9120`, not with a VNC client.
 
 If you need a real VNC client (RealVNC, Screens, TigerVNC) pointed at the container,
 that is a custom addition on top of this image: an Xvnc/`-localhost` TCP listener or a
