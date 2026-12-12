@@ -36,7 +36,15 @@ docker compose logs -f
 ```
 
 - API server + health endpoint: http://localhost:8642
-- Web dashboard: http://localhost:9119 (includes the Bot Desktop pane)
+- Legacy web dashboard and Bot Desktop / Screen pane: http://localhost:9119
+- New Hermes Webapp (Desktop workspace in the browser): http://localhost:9120
+
+The Compose startup command enables `webapp.enabled`, binds `webapp.host` to
+`0.0.0.0` inside the container and sets `webapp.port` to `9120` in the mounted
+`hermes-data/config.yaml`. The existing dashboard remains on `9119`. Both use
+the configured sign-in provider. On a remote host, use HTTPS or an SSH tunnel:
+browser features such as the Screen viewer and clipboard require a secure
+origin (plain HTTP works on localhost, but not on a LAN IP).
 
 ## Bot Desktop (Xfce over VNC)
 
