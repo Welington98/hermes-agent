@@ -48,18 +48,15 @@ origin (plain HTTP works on localhost, but not on a LAN IP).
 
 ## Bot Desktop (Xfce over VNC)
 
-`Dockerfile` extends the official image with the display stack. The upstream image
-already ships everything else the desktop needs — `tools/bot_desktop/launcher.sh`,
-the `computer_use` tool, the headed Chromium at `/opt/hermes/tools/chromium-*`, and
-the RFB relay in `hermes_cli/web_routers/display.py`. It only lacks the binaries.
-
-The package list is not arbitrary: it is `PACKAGES["apt"]` from
-`tools/bot_desktop/runtime.py`, and the build fails if any of the launcher's
-`REQUIRED_BINARIES` (`Xvnc`, `xfwm4`, `xfce4-panel`, `xfdesktop`, `xfsettingsd`,
-`dbus-run-session`, `xauth`, `xdpyinfo`, `setxkbmap`, `xprop`) is missing. Baking it
-into the image matters because Hermes' own `hermes screen install` / the dashboard's
-Install button run `apt-get` at runtime, which lands in the container's ephemeral
-layer and disappears on recreate.
+O `Dockerfile` usa a imagem oficial `nousresearch/hermes-agent:v1.0.2-desktop`,
+que já inclui o stack gráfico. A imagem upstream também fornece o restante do
+Bot Desktop — `tools/bot_desktop/launcher.sh`, a ferramenta `computer_use`, o
+Chromium headed em `/opt/hermes/tools/chromium-*` e o relay RFB em
+`hermes_cli/web_routers/display.py`. O Dockerfile instala o GitHub CLI e valida
+no build os binários exigidos pelo launcher (`Xvnc`, `xfwm4`, `xfce4-panel`,
+`xfdesktop`, `xfsettingsd`, `dbus-run-session`, `xauth`, `xdpyinfo`, `setxkbmap`,
+`xprop`); `x11-utils` e `x11-xkb-utils` fornecem os três últimos que faltam na
+imagem-base.
 
 ### Using it
 

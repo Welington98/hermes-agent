@@ -15,12 +15,12 @@ SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 # RUN apt-get update && apt-get install -y --no-install-recommends chromium \
 #  && rm -rf /var/lib/apt/lists/*
 
-# GitHub CLI (gh) — não está nos repositórios padrão do Debian (base trixie),
-# então adiciona o repo oficial do GitHub antes de instalar. git já vem na
-# imagem base; só o gh precisa ser somado aqui.
+# GitHub CLI (gh) não está nos repositórios padrão do Debian (base trixie),
+# então adiciona o repositório oficial do GitHub. x11-utils fornece
+# xdpyinfo/xprop e x11-xkb-utils fornece setxkbmap, ausentes na base -desktop.
 RUN DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 update \
  && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-        curl ca-certificates gnupg \
+        curl ca-certificates gnupg x11-utils x11-xkb-utils \
  && mkdir -p -m 755 /etc/apt/keyrings \
  && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
       | gpg --dearmor -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
