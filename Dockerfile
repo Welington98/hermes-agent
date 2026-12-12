@@ -1,45 +1,12 @@
 # Hermes Agent + Bot Desktop (Xfce acessível via VNC/RFB)
 #
-# A imagem oficial já traz TODO o código do desktop (tools/bot_desktop/launcher.sh,
-# computer_use, cua-driver e o relay RFB do dashboard em hermes_cli/web_routers/
-# display.py). O que falta na tag `latest` são só os binários do display stack.
-# `tools/bot_desktop/runtime.py` lista exatamente estes pacotes em PACKAGES["apt"]
-# e os binários em REQUIRED_BINARIES — o build verifica os dois no final.
-#
-# Instalar em runtime (botão "Install" do painel Screen / `hermes screen install`)
-# funciona, mas cai na camada efêmera do container e some ao recriar. Fazer no
-# Dockerfile garante que qualquer `docker compose up` já suba com o desktop pronto.
-#
-# Alternativa sem build: a tag oficial `nousresearch/hermes-agent:latest-desktop`
-# é um superset exato desta camada (mesmos pacotes + `chromium` do apt). Use este
-# Dockerfile se precisar fixar versão, adicionar pacotes ou reduzir o tamanho.
-#
-# Fixe a base numa tag de release (ex.: v0.22.5) em produção:
-#   docker build --build-arg HERMES_BASE=nousresearch/hermes-agent:v0.22.5 -t hermes-agent-desktop .
-ARG HERMES_BASE=nousresearch/hermes-agent:latest
+# A imagem oficial `nousresearch/hermes-agent:v1.0.2-desktop` já traz o código
+# e os binários do Bot Desktop (Xfce/Xvnc). Este Dockerfile usa essa base
+# versionada, acrescenta o GitHub CLI e valida o stack gráfico no build.
+ARG HERMES_BASE=nousresearch/hermes-agent:v1.0.2-desktop
 FROM ${HERMES_BASE}
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
-
-# Display stack do Bot Desktop. Componentes do Xfce são iniciados um a um pelo
-# launcher.sh (nunca xfce4-session, que exige sessão logind) — por isso só os
-# pacotes de componente, sem o metapacote xfce4 (que arrasta screensaver/polkit).
-# DEBIAN_FRONTEND só vale para este passo: não fica no ambiente em runtime.
-RUN DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 update \
- && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-        tigervnc-standalone-server \
-        xfce4-panel \
-        xfwm4 \
-        xfdesktop4 \
-        xfce4-settings \
-        xfce4-terminal \
-        dbus-x11 \
-        x11-xserver-utils \
-        x11-utils \
-        x11-xkb-utils \
-        xauth \
-        fonts-dejavu-core \
- && rm -rf /var/lib/apt/lists/*
 
 # Chromium via apt (fallback para hosts com user namespaces restritos) não é
 # necessário: o Chromium headed já vem fixado em /opt/hermes/tools/chromium-*/
