@@ -91,12 +91,14 @@ that is a custom addition on top of this image: an Xvnc/`-localhost` TCP listene
 
 ### Variants
 
-- **Pin the base** for reproducible builds:
-  `docker compose build --build-arg HERMES_BASE=nousresearch/hermes-agent:v0.22.5`, or
-  set `HERMES_BASE` in `.env`.
-- **No build at all**: the official `nousresearch/hermes-agent:latest-desktop` tag is
-  a strict superset of this layer (same packages plus apt `chromium`). Drop `build:`
-  from compose and set `image: nousresearch/hermes-agent:latest-desktop`.
+- **Pinned desktop base:** the Dockerfile defaults to
+  `nousresearch/hermes-agent:v1.0.2-desktop`, which already contains the Bot
+  Desktop display stack. The local build adds GitHub CLI and checks the required
+  desktop binaries. Override with `HERMES_BASE` in `.env` when intentionally
+  changing the upstream version.
+- **Use the official image directly:** if you do not need the extra GitHub CLI
+  or this repository's build-time validation, use
+  `nousresearch/hermes-agent:v1.0.2-desktop` and remove the `build:` section.
 - **apt chromium fallback**: the pinned Chromium is what the launcher uses; uncomment
   the `chromium` line in `Dockerfile` only if the Screen pane reports
   `Chrome not found` on a host with restricted user namespaces.
